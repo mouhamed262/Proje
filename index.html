@@ -1,0 +1,391 @@
+import React, { useState, useEffect } from ‘react’;
+import { TrendingUp, BookOpen, AlertCircle, Globe, BarChart3, Bot, Users, DollarSign, Shield, Target } from ‘lucide-react’;
+
+const InvestmentLearningApp = () => {
+const [activeSection, setActiveSection] = useState(‘dashboard’);
+const [selectedCountry, setSelectedCountry] = useState(‘SA’);
+const [userProfile, setUserProfile] = useState({
+level: ‘مبتدئ’,
+completedLessons: 12,
+totalLessons: 50,
+riskTolerance: ‘متوسط’
+});
+
+const countries = {
+‘SA’: { name: ‘السعودية’, flag: ‘🇸🇦’, market: ‘تداول’ },
+‘AE’: { name: ‘الإمارات’, flag: ‘🇦🇪’, market: ‘DFM/ADX’ },
+‘EG’: { name: ‘مصر’, flag: ‘🇪🇬’, market: ‘EGX’ },
+‘US’: { name: ‘أمريكا’, flag: ‘🇺🇸’, market: ‘NYSE/NASDAQ’ }
+};
+
+const lessons = [
+{ id: 1, title: ‘أساسيات الاستثمار’, duration: ‘15 دقيقة’, completed: true, difficulty: ‘مبتدئ’ },
+{ id: 2, title: ‘تحليل الأسهم’, duration: ‘25 دقيقة’, completed: true, difficulty: ‘متوسط’ },
+{ id: 3, title: ‘إدارة المخاطر’, duration: ‘20 دقيقة’, completed: false, difficulty: ‘متقدم’ },
+{ id: 4, title: ‘التنويع في المحفظة’, duration: ‘18 دقيقة’, completed: false, difficulty: ‘متوسط’ }
+];
+
+const aiInsights = [
+{
+type: ‘تحليل السوق’,
+message: ‘السوق السعودي يشهد نمواً في قطاع التكنولوجيا. ننصح بمراقبة شركات التقنية المالية.’,
+confidence: 85
+},
+{
+type: ‘فرصة استثمارية’,
+message: ‘انخفاض مؤقت في أسعار أسهم البنوك قد يشكل فرصة شراء للمستثمرين طويلي المدى.’,
+confidence: 72
+},
+{
+type: ‘تحذير’,
+message: ‘تقلبات عالية متوقعة في السوق هذا الأسبوع بسبب البيانات الاقتصادية.’,
+confidence: 91
+}
+];
+
+const legalInfo = {
+‘SA’: [
+‘يجب الحصول على ترخيص من هيئة السوق المالية للعمل كمستشار مالي’,
+‘حد أدنى 10,000 ريال لفتح حساب استثماري’,
+‘ضريبة الاستثمار الأجنبي 5% على الأرباح’,
+‘تداول العملات المشفرة غير منظم حالياً’
+],
+‘AE’: [
+‘هيئة الأوراق المالية والسلع تنظم الاستثمار’,
+‘إعفاء ضريبي على الأرباح الرأسمالية للمقيمين’,
+‘متطلبات الحد الأدنى تختلف حسب الوسيط’,
+‘العملات المشفرة مسموحة ومنظمة’
+],
+‘EG’: [
+‘هيئة الرقابة المالية تنظم السوق’,
+‘ضريبة 10% على أرباح البورصة’,
+‘قيود على الاستثمار الأجنبي في بعض القطاعات’,
+‘حساب بالجنيه المصري مطلوب’
+],
+‘US’: [
+‘SEC تنظم الأسواق المالية’,
+‘ضريبة أرباح رأس المال تختلف حسب فترة الاحتفاظ’,
+‘حماية SIPC للمستثمرين حتى $500,000’,
+‘قوانين صارمة لمكافحة غسل الأموال’
+]
+};
+
+const brokerages = [
+{ name: ‘Robinhood’, fees: ‘صفر عمولة’, features: [‘تداول أسهم’, ‘خيارات’, ‘عملات مشفرة’], rating: 4.2 },
+{ name: ‘TD Ameritrade’, fees: ‘صفر عمولة للأسهم’, features: [‘بحث متقدم’, ‘تعليم’, ‘منصة احترافية’], rating: 4.5 },
+{ name: ‘E*TRADE’, fees: ‘صفر عمولة للأسهم’, features: [‘أدوات تحليل’, ‘تطبيق موبايل’, ‘خدمة عملاء’], rating: 4.3 },
+{ name: ‘تداول الراجحي’, fees: ‘15 ريال للصفقة’, features: [‘السوق السعودي’, ‘بحث محلي’, ‘شريعة’], rating: 4.1 }
+];
+
+const renderDashboard = () => (
+<div className="space-y-6">
+{/* Progress Overview */}
+<div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6 rounded-lg text-white">
+<h2 className="text-2xl font-bold mb-4">مرحباً بك في رحلة الاستثمار</h2>
+<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div className="bg-white/20 p-4 rounded-lg">
+<div className="flex items-center justify-between">
+<span>التقدم في التعلم</span>
+<BookOpen className="h-6 w-6" />
+</div>
+<div className="mt-2">
+<div className="bg-white/30 rounded-full h-2">
+<div
+className=“bg-white rounded-full h-2”
+style={{ width: `${(userProfile.completedLessons / userProfile.totalLessons) * 100}%` }}
+/>
+</div>
+<p className="mt-1 text-sm">{userProfile.completedLessons} من {userProfile.totalLessons} درس</p>
+</div>
+</div>
+<div className="bg-white/20 p-4 rounded-lg">
+<div className="flex items-center justify-between">
+<span>المستوى الحالي</span>
+<Target className="h-6 w-6" />
+</div>
+<p className="text-xl font-bold mt-2">{userProfile.level}</p>
+</div>
+<div className="bg-white/20 p-4 rounded-lg">
+<div className="flex items-center justify-between">
+<span>تحمل المخاطر</span>
+<Shield className="h-6 w-6" />
+</div>
+<p className="text-xl font-bold mt-2">{userProfile.riskTolerance}</p>
+</div>
+</div>
+</div>
+
+```
+  {/* AI Insights */}
+  <div className="bg-white rounded-lg shadow-md p-6">
+    <div className="flex items-center gap-2 mb-4">
+      <Bot className="h-6 w-6 text-blue-600" />
+      <h3 className="text-xl font-bold">تحليلات الذكاء الاصطناعي</h3>
+    </div>
+    <div className="space-y-4">
+      {aiInsights.map((insight, index) => (
+        <div key={index} className="border-r-4 border-blue-500 bg-gray-50 p-4 rounded">
+          <div className="flex justify-between items-start mb-2">
+            <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+              {insight.type}
+            </span>
+            <span className="text-sm text-gray-500">ثقة {insight.confidence}%</span>
+          </div>
+          <p className="text-gray-700">{insight.message}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  {/* Quick Actions */}
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <button 
+      onClick={() => setActiveSection('lessons')}
+      className="bg-green-500 hover:bg-green-600 text-white p-4 rounded-lg transition-colors"
+    >
+      <BookOpen className="h-8 w-8 mx-auto mb-2" />
+      <p className="font-medium">ابدأ التعلم</p>
+    </button>
+    <button 
+      onClick={() => setActiveSection('analysis')}
+      className="bg-purple-500 hover:bg-purple-600 text-white p-4 rounded-lg transition-colors"
+    >
+      <BarChart3 className="h-8 w-8 mx-auto mb-2" />
+      <p className="font-medium">تحليل الأسهم</p>
+    </button>
+    <button 
+      onClick={() => setActiveSection('legal')}
+      className="bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg transition-colors"
+    >
+      <Shield className="h-8 w-8 mx-auto mb-2" />
+      <p className="font-medium">القوانين المحلية</p>
+    </button>
+    <button 
+      onClick={() => setActiveSection('brokers')}
+      className="bg-red-500 hover:bg-red-600 text-white p-4 rounded-lg transition-colors"
+    >
+      <TrendingUp className="h-8 w-8 mx-auto mb-2" />
+      <p className="font-medium">شركات الوساطة</p>
+    </button>
+  </div>
+</div>
+```
+
+);
+
+const renderLessons = () => (
+<div className="bg-white rounded-lg shadow-md p-6">
+<h2 className="text-2xl font-bold mb-6">الدروس التعليمية</h2>
+<div className="space-y-4">
+{lessons.map(lesson => (
+<div key={lesson.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+<div className="flex justify-between items-start">
+<div className="flex-1">
+<div className="flex items-center gap-2 mb-2">
+<h3 className="text-lg font-semibold">{lesson.title}</h3>
+{lesson.completed && <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">مكتمل</span>}
+</div>
+<div className="flex gap-4 text-sm text-gray-600">
+<span>⏱️ {lesson.duration}</span>
+<span>📊 {lesson.difficulty}</span>
+</div>
+</div>
+<button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors">
+{lesson.completed ? ‘مراجعة’ : ‘ابدأ’}
+</button>
+</div>
+</div>
+))}
+</div>
+</div>
+);
+
+const renderAnalysis = () => (
+<div className="bg-white rounded-lg shadow-md p-6">
+<h2 className="text-2xl font-bold mb-6">تحليل الأسهم بالذكاء الاصطناعي</h2>
+<div className="mb-4">
+<input 
+type="text" 
+placeholder="أدخل رمز السهم (مثال: AAPL, 2222.SR)"
+className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+/>
+</div>
+<div className="bg-gray-50 rounded-lg p-6">
+<div className="text-center">
+<BarChart3 className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+<p className="text-gray-600">أدخل رمز السهم للحصول على تحليل شامل بالذكاء الاصطناعي</p>
+<p className="text-sm text-gray-500 mt-2">
+سيتضمن التحليل: التقييم الفني، التحليل الأساسي، توقعات السعر، ومستوى المخاطر
+</p>
+</div>
+</div>
+</div>
+);
+
+const renderLegal = () => (
+<div className="bg-white rounded-lg shadow-md p-6">
+<div className="flex items-center gap-2 mb-6">
+<Globe className="h-6 w-6 text-blue-600" />
+<h2 className="text-2xl font-bold">القوانين حسب البلد</h2>
+</div>
+
+```
+  <div className="mb-6">
+    <label className="block text-sm font-medium text-gray-700 mb-2">اختر البلد:</label>
+    <select 
+      value={selectedCountry} 
+      onChange={(e) => setSelectedCountry(e.target.value)}
+      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+    >
+      {Object.entries(countries).map(([code, country]) => (
+        <option key={code} value={code}>
+          {country.flag} {country.name} - {country.market}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+    <div className="flex items-start gap-2">
+      <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+      <div>
+        <h3 className="font-semibold text-yellow-800 mb-2">
+          قوانين الاستثمار في {countries[selectedCountry].name}
+        </h3>
+        <ul className="space-y-2 text-yellow-700">
+          {legalInfo[selectedCountry].map((info, index) => (
+            <li key={index} className="flex items-start gap-2">
+              <span className="text-yellow-600">•</span>
+              <span>{info}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div className="mt-4 text-sm text-gray-600 bg-gray-50 p-4 rounded-lg">
+    <p><strong>تنبيه:</strong> هذه المعلومات عامة وقد تتغير. استشر مستشاراً قانونياً أو مالياً مؤهلاً قبل اتخاذ قرارات استثمارية.</p>
+  </div>
+</div>
+```
+
+);
+
+const renderBrokers = () => (
+<div className="bg-white rounded-lg shadow-md p-6">
+<h2 className="text-2xl font-bold mb-6">شركات الوساطة والربط</h2>
+<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+{brokerages.map((broker, index) => (
+<div key={index} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+<div className="flex justify-between items-start mb-3">
+<h3 className="text-lg font-semibold">{broker.name}</h3>
+<span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">
+⭐ {broker.rating}
+</span>
+</div>
+<p className="text-sm text-gray-600 mb-3">الرسوم: {broker.fees}</p>
+<div className="mb-4">
+<p className="text-sm font-medium text-gray-700 mb-2">الميزات:</p>
+<div className="flex flex-wrap gap-2">
+{broker.features.map((feature, idx) => (
+<span key={idx} className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">
+{feature}
+</span>
+))}
+</div>
+</div>
+<button className="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded transition-colors">
+ربط الحساب
+</button>
+</div>
+))}
+</div>
+
+```
+  <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+    <div className="flex items-start gap-2">
+      <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
+      <div>
+        <h3 className="font-semibold text-blue-800 mb-2">الربط الآمن</h3>
+        <p className="text-blue-700 text-sm">
+          نستخدم بروتوكولات OAuth 2.0 وتشفير 256-bit SSL لحماية بياناتك. 
+          لن نتمكن من الوصول لكلمات المرور أو تنفيذ صفقات بدون إذنك المباشر.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+);
+
+return (
+<div className="min-h-screen bg-gray-100" dir="rtl">
+{/* Header */}
+<header className="bg-white shadow-sm">
+<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div className="flex justify-between items-center h-16">
+<div className="flex items-center gap-3">
+<div className="bg-blue-600 p-2 rounded-lg">
+<TrendingUp className="h-6 w-6 text-white" />
+</div>
+<h1 className="text-xl font-bold text-gray-900">أكاديمية الاستثمار الذكي</h1>
+</div>
+<div className="flex items-center gap-4">
+<span className="text-sm text-gray-600">{countries[selectedCountry].flag} {countries[selectedCountry].name}</span>
+<div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+<Users className="h-5 w-5 text-blue-600" />
+</div>
+</div>
+</div>
+</div>
+</header>
+
+```
+  {/* Navigation */}
+  <nav className="bg-white border-b">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex gap-8">
+        {[
+          { key: 'dashboard', label: 'الرئيسية', icon: BarChart3 },
+          { key: 'lessons', label: 'التعلم', icon: BookOpen },
+          { key: 'analysis', label: 'التحليل', icon: Bot },
+          { key: 'legal', label: 'القوانين', icon: Shield },
+          { key: 'brokers', label: 'الوساطة', icon: DollarSign }
+        ].map(item => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.key}
+              onClick={() => setActiveSection(item.key)}
+              className={`flex items-center gap-2 px-4 py-4 border-b-2 transition-colors ${
+                activeSection === item.key
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </nav>
+
+  {/* Main Content */}
+  <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    {activeSection === 'dashboard' && renderDashboard()}
+    {activeSection === 'lessons' && renderLessons()}
+    {activeSection === 'analysis' && renderAnalysis()}
+    {activeSection === 'legal' && renderLegal()}
+    {activeSection === 'brokers' && renderBrokers()}
+  </main>
+</div>
+```
+
+);
+};
+
+export default InvestmentLearningApp;
